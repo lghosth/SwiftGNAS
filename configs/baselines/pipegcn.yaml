@@ -1,0 +1,27 @@
+common_space_profile: common_gat_per_head_full_axes_v1
+dataset_root: dataset
+pipegcn_backends:
+  dataset: flickr
+  device: cuda
+  num_workers: 1
+  num_classes: 7
+  batch_size: 512
+  fan_out:
+  - 25
+  - 10
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  hidden_dropout: 0.5
+  eval_batch_size: 512
+  refresh_interval_steps: 5
+  staleness_step_limit: 10
+  ema_alpha: 0.5
+  wait_timeout_seconds: 120
+  seed_base: 5100
+  numerical_failure_protocol: numerical_failure_v1
+  eval_mode: cpu_full_val_v1
+training:
+  epochs: 50
+  steps_per_epoch: null
+search:
+  proposals: 160

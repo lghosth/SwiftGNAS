@@ -1,0 +1,32 @@
+common_space_profile: common_gat_per_head_full_axes_v1
+dataset_root: dataset
+fastgnas_backends:
+  dataset: Flickr
+  device: cuda
+  num_workers: 1
+  seed: 5100
+  partition_strategy: balanced_stratified_khop
+nas:
+  search_strategy: layer_wise
+  num_search_rounds: 5
+  samples_per_round: 32
+  enable_global_evaluation: true
+  controller_lr: 0.00035
+  controller_baseline_decay: 0.999
+  controller_hidden_size: 100
+  balancing_strategy:
+    enable: false
+training:
+  num_rounds: 1
+  epochs_per_round: 50
+  batch_size: 512
+  fan_out:
+  - 25
+  - 10
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  dropout: 0.5
+  steps_per_epoch: null
+  memory_cleanup_mode: none
+  data_collection:
+    enable_mload_collector: false

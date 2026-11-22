@@ -1,0 +1,804 @@
+schema_version: 2
+mode: dag
+io_types:
+  node_feat: 节点特征张量 [N, F]
+  sample_feat: 样本特征张量 [B, F]
+  image_feat: 图像特征张量 [B, C, H, W]
+  edge_index: 边索引 [2, E]（运行时全局注入，不来自上游节点）
+operators:
+- name: gcn
+  tags:
+  - graph_conv
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: message_passing
+  description: 图卷积网络
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+    normalize:
+      source: fixed
+      type: bool
+      default: true
+- name: gat
+  tags:
+  - graph_conv
+  - attention
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: attention
+  description: 图注意力网络
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+    num_heads:
+      source: searchable
+      values:
+      - 1
+      - 2
+      - 4
+      - 6
+      - 8
+      - 16
+      default: 1
+    dropout:
+      source: fixed
+      type: float
+      default: 0.0
+    concat:
+      source: fixed
+      type: bool
+      default: true
+- name: sym-gat
+  tags:
+  - graph_conv
+  - attention
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: attention
+  description: 对称图注意力网络（v1 运行时与 GAT 共享实现）
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+    num_heads:
+      source: searchable
+      values:
+      - 1
+      - 2
+      - 4
+      - 6
+      - 8
+      - 16
+      default: 1
+    dropout:
+      source: fixed
+      type: float
+      default: 0.0
+    concat:
+      source: fixed
+      type: bool
+      default: true
+- name: transformer-conv
+  tags:
+  - graph_conv
+  - attention
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: attention
+  description: Transformer 图卷积（PyG TransformerConv，edge-local attention）
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+    num_heads:
+      source: searchable
+      values:
+      - 1
+      - 2
+      - 4
+      - 6
+      - 8
+      default: 1
+    dropout:
+      source: fixed
+      type: float
+      default: 0.0
+    concat:
+      source: fixed
+      type: bool
+      default: true
+    root_weight:
+      source: fixed
+      type: bool
+      default: true
+- name: sage
+  tags:
+  - graph_conv
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: message_passing
+  description: GraphSAGE 图卷积
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+- name: gin
+  tags:
+  - graph_conv
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: message_passing
+  description: 图同构网络 GIN
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+- name: cheb
+  tags:
+  - graph_conv
+  - message_passing
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: chebyshev
+  description: ChebNet 切比雪夫图卷积
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+    K:
+      source: fixed
+      type: int
+      default: 2
+- name: skip
+  tags:
+  - basic
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: constant
+  description: 恒等连接（Identity / residual skip）
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: linear
+  tags:
+  - dense
+  - basic
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: linear_project
+  description: 线性变换
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+    bias:
+      source: fixed
+      type: bool
+      default: true
+- name: gene-linear
+  tags:
+  - dense
+  - domain_specific
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: linear_project
+  description: 基因特定线性变换
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    hidden_dims:
+      source: searchable
+      values:
+      - 8
+      - 16
+      - 32
+      - 64
+      - 128
+      - 256
+      - 512
+      default: 64
+- name: cos
+  tags:
+  - dense
+  - similarity
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: cosine
+  description: 余弦相似度投影
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    dim:
+      source: fixed
+      type: int
+      default: 1
+    eps:
+      source: fixed
+      type: float
+      default: 1.0e-08
+- name: const
+  tags:
+  - dense
+  - basic
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: constant
+  description: 常量特征算子
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    value:
+      source: fixed
+      type: float
+      default: 0.0
+- name: relu
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: elu
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    alpha:
+      source: fixed
+      type: float
+      default: 1.0
+- name: leaky_relu
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    negative_slope:
+      source: fixed
+      type: float
+      default: 0.01
+- name: relu6
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: sigmoid
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: tanh
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: softplus
+  tags:
+  - activation
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: none
+  tags:
+  - activation
+  - structural
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  description: 无操作 / Identity
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params: {}
+- name: dropout
+  tags:
+  - regularization
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: elementwise
+  description: Explicit feature dropout; place after hidden activations. Frozen prefixes
+    use eval mode.
+  io_signature:
+    inputs:
+      x: node_feat
+    output: node_feat
+  params:
+    p:
+      source: searchable
+      type: float
+      values:
+      - 0.0
+      - 0.1
+      - 0.2
+      - 0.3
+      - 0.5
+      - 0.6
+      - 0.8
+      default: 0.0
+    frozen_prefix_mode:
+      source: fixed
+      type: str
+      default: eval
+- name: linear
+  tags:
+  - dense
+  - basic
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: linear_project
+  description: DNN linear projection; MVP keeps feature width unchanged.
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params:
+    out_features:
+      source: fixed
+      type: int | null
+      default: null
+    bias:
+      source: fixed
+      type: bool
+      default: true
+- name: relu
+  tags:
+  - activation
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: gelu
+  tags:
+  - activation
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: tanh
+  tags:
+  - activation
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: sigmoid
+  tags:
+  - activation
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: dropout
+  tags:
+  - regularization
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params:
+    p:
+      source: fixed
+      type: float
+      default: 0.1
+- name: batchnorm1d
+  tags:
+  - normalization
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: layernorm
+  tags:
+  - normalization
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: identity
+  tags:
+  - activation
+  - structural
+  supported_domains:
+  - dnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: sample_feat
+    output: sample_feat
+  params: {}
+- name: conv3x3
+  tags:
+  - conv
+  - spatial
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: auto
+  description: CNN 3x3 convolution; MVP keeps channel count and spatial resolution
+    unchanged.
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params:
+    out_channels:
+      source: fixed
+      type: int | null
+      default: null
+    bias:
+      source: fixed
+      type: bool
+      default: true
+- name: conv1x1
+  tags:
+  - conv
+  - projection
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: auto
+  description: CNN 1x1 convolution; MVP keeps channel count unchanged.
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params:
+    out_channels:
+      source: fixed
+      type: int | null
+      default: null
+    bias:
+      source: fixed
+      type: bool
+      default: true
+- name: depthwise_conv3x3
+  tags:
+  - conv
+  - depthwise
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: auto
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params:
+    bias:
+      source: fixed
+      type: bool
+      default: true
+- name: batchnorm2d
+  tags:
+  - normalization
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params: {}
+- name: relu
+  tags:
+  - activation
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params: {}
+- name: gelu
+  tags:
+  - activation
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params: {}
+- name: identity
+  tags:
+  - activation
+  - structural
+  supported_domains:
+  - cnn
+  builtin: true
+  cost_kind: elementwise
+  io_signature:
+    inputs:
+      x: image_feat
+    output: image_feat
+  params: {}
+- name: appnp
+  tags:
+  - graph_conv
+  - propagation
+  - custom_cost
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: custom
+  cost_formula:
+    compute: 10 * 2 * e_with_loops * output_dim + 10 * 2 * n_nodes * output_dim
+    memory: n_nodes * output_dim * bytes_per_element
+  description: 'APPNP: K-step personalized PageRank propagation (K=10 hardcoded in
+    formula)'
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    K:
+      source: fixed
+      type: int
+      default: 10
+    alpha:
+      source: fixed
+      type: float
+      default: 0.1
+- name: gcn2
+  tags:
+  - graph_conv
+  - residual
+  - custom_cost
+  supported_domains:
+  - gnn
+  builtin: true
+  cost_kind: custom
+  cost_formula:
+    compute: 2 * n_nodes * output_dim * output_dim + 2 * e_with_loops * output_dim
+      + 2 * n_nodes * output_dim
+    memory: n_nodes * output_dim * bytes_per_element + input_dim * output_dim * bytes_per_element
+  description: 'GCNII: GCN with initial residual + identity mapping (alpha=0.1, theta=0.5)'
+  io_signature:
+    inputs:
+      x: node_feat
+    runtime_inputs:
+      edge_index: edge_index
+    output: node_feat
+  params:
+    alpha:
+      source: fixed
+      type: float
+      default: 0.1
+    theta:
+      source: fixed
+      type: float
+      default: 0.5
+    layer:
+      source: fixed
+      type: int
+      default: 0

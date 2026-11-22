@@ -1,0 +1,139 @@
+defaults:
+  num_epochs: 50
+  proxy_epochs: 5
+  pool_size: 100
+  top_k: 20
+  prefix_depth: 1
+  group_size: 5
+  lr: 0.01
+  weight_decay: 0.0005
+  batch_size: null
+  fan_out: null
+  bytes_per_element: 4
+  adaptive_k_floor: 10
+  warmup_rng_seed: 42
+  dag_template: configs/search_space.json
+datasets:
+  cora:
+    num_nodes: 2708
+    num_edges: 10556
+    num_classes: 7
+    num_features: 1433
+  pubmed:
+    num_nodes: 19717
+    num_edges: 88648
+    num_classes: 3
+    num_features: 500
+  photo:
+    num_nodes: 7650
+    num_edges: 238162
+    num_classes: 8
+    num_features: 745
+  computers:
+    num_nodes: 13381
+    num_edges: 491722
+    num_classes: 10
+    num_features: 767
+  citeseer:
+    num_nodes: 3327
+    num_edges: 9104
+    num_classes: 6
+    num_features: 3703
+  reddit:
+    num_nodes: 232965
+    num_edges: 114615892
+    num_classes: 41
+    num_features: 602
+  coauthor-cs:
+    num_nodes: 18333
+    num_edges: 163788
+    num_classes: 15
+    num_features: 6805
+    batch_size: 256
+    fan_out:
+    - 10
+    - 5
+    eval_device: cpu
+  coauthor-physics:
+    num_nodes: 34493
+    num_edges: 495924
+    num_classes: 5
+    num_features: 8415
+    batch_size: 256
+    fan_out:
+    - 10
+    - 5
+    eval_device: cpu
+  flickr:
+    num_nodes: 89250
+    num_edges: 899756
+    num_classes: 7
+    num_features: 500
+    batch_size: 512
+    fan_out:
+    - 10
+    - 5
+    device_memory_gb: 8
+  ogbn-arxiv:
+    num_nodes: 169343
+    num_edges: 1166243
+    num_classes: 40
+    num_features: 128
+    num_epochs: 20
+    proxy_epochs: 3
+    batch_size: 256
+    fan_out:
+    - 10
+    - 5
+    eval_device: cpu
+    device_memory_gb: 8
+  ogbn-products:
+    num_nodes: 2449029
+    num_edges: 61859140
+    num_classes: 47
+    num_features: 100
+    num_epochs: 20
+    proxy_epochs: 3
+    batch_size: 256
+    fan_out:
+    - 15
+    - 10
+    eval_device: cpu
+    device_memory_gb: 24
+    requires_high_end_gpu: true
+dataset_groups:
+  small:
+  - cora
+  - pubmed
+  - photo
+  - computers
+  - citeseer
+  medium:
+  - flickr
+  large:
+  - ogbn-arxiv
+  xlarge:
+  - ogbn-products
+  fullbatch:
+  - cora
+  - pubmed
+  - photo
+  - computers
+  - citeseer
+  minibatch:
+  - flickr
+  - ogbn-arxiv
+  - ogbn-products
+device_configs:
+  p100:
+    memory_gb: 16
+    max_workers: 2
+  a6000:
+    memory_gb: 48
+    max_workers: 8
+  a100:
+    memory_gb: 80
+    max_workers: 4
+  2080ti:
+    memory_gb: 11
+    max_workers: 1

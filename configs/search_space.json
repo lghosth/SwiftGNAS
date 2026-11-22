@@ -1,0 +1,40 @@
+{
+  "domain": "gnn",
+  "nodes": [
+    {
+      "id": "input",
+      "name": "input",
+      "op_search_space": []
+    },
+    {
+      "id": "gnn1",
+      "name": "gnn1",
+      "op_search_space": ["gcn", "gat", "sym-gat", "transformer-conv", "sage", "gin", "cheb", "linear", "skip"],
+      "param_search_spaces": {"hidden_dims": [32, 64, 128, 256]}
+    },
+    {
+      "id": "act1",
+      "name": "act1",
+      "op_search_space": ["relu", "elu", "leaky_relu", "relu6", "sigmoid", "tanh", "softplus", "none"]
+    },
+    {
+      "id": "gnn2",
+      "name": "gnn2",
+      "op_search_space": ["gcn", "gat", "sym-gat", "transformer-conv", "sage", "gin", "cheb", "linear", "skip"],
+      "param_search_spaces": {"hidden_dims": [32, 64, 128, 256]}
+    },
+    {
+      "id": "act2",
+      "name": "act2",
+      "op_search_space": ["relu", "elu", "leaky_relu", "relu6", "sigmoid", "tanh", "softplus", "none"]
+    }
+  ],
+  "edges": [
+    {"source": "input", "target": "gnn1"},
+    {"source": "gnn1", "target": "act1"},
+    {"source": "act1", "target": "gnn2"},
+    {"source": "gnn2", "target": "act2"}
+  ],
+  "input_node": "input",
+  "output_node": "act2"
+}

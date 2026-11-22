@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+outputs/
+dataset/
+*.pt
+*.pth
+*.egg-info/
+build/
+dist/

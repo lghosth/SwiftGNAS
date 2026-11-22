@@ -1,0 +1,40 @@
+dataset: coauthor-cs
+dataset_recipe: main_fg_dataset_base_v1
+dag_template: configs/shared_search_space.json
+arms:
+- RL_search
+gpu_count: 8
+device: cuda
+use_arch_proxy_backend: true
+eval_device: cpu
+execution_determinism_mode: throughput_v1
+regularization_profile: fixed_hidden_dropout_fg_main_v1
+seed: 5100
+torch_seed: 5100
+prefix_policy_seed: 5100
+final_retrain_torch_seed: 12400
+strategy_preset: runtime_budget_bank24_v1
+strategy_overrides:
+  workload.active_prefix_count: 8
+  workload.round_proposal_budget: 32
+  workload.rounds: 6
+  reference.epochs: 10
+  final.k: 16
+prefix_selection_mode: roundwise_prefix_explore_reuse_v1
+prefix_round_schedule:
+  initial_rounds: 2
+  supplement_rounds_human: []
+  initial_recipe_id: balanced_initial16_from24_v1
+  proposal_budgets: [24, 24, 24, 24, 32, 32]
+fidelity_budget:
+  depths: [3, 8]
+  survivor_count: 2
+  feedback_mode: survivors_censored
+per_layer_trim: on_shared_agg
+paper_runtime_num_cpus_per_worker: 4
+paper_runtime_parallel_reference_materialization: true
+final_assignment_policy: equal_count_lpt_v1
+final_intra_gpu_mode: small_group_v1
+champion_test_endpoint: false
+dataset_root: dataset
+output_dir: outputs/swiftgnas-shared

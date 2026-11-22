@@ -1,0 +1,29 @@
+common_space_profile: common_gat_per_head_full_axes_v1
+dataset_root: dataset
+ca_backends:
+  dataset: Flickr
+  device: cuda
+  num_workers: 1
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  sampling_protocol: epoch_traversal_v1
+  numerical_failure_protocol: numerical_failure_v1
+  experiment:
+    random_seed: 5100
+  sampler:
+    total_samples: 160
+    feedback_rounds: 5
+    use_balancer: false
+    controller:
+      common_space_profile: common_gat_per_head_full_axes_v1
+training:
+  num_rounds: 1
+  epochs_per_round: 50
+  batch_size: 512
+  fan_out:
+  - 25
+  - 10
+  learning_rate: 0.01
+  weight_decay: 0.0005
+  dropout: 0.5
+  steps_per_epoch: null

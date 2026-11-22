@@ -1,0 +1,22 @@
+dataset: coauthor-cs
+arms:
+- RL_search
+gpu_count: 1
+device: auto
+use_arch_proxy_backend: false
+torch_seed: 3000
+prefix_policy_seed: 3
+strategy_preset: runtime_budget_prototype_v1
+strategy_overrides:
+  workload.active_prefix_count: 8
+  workload.round_proposal_budget: 64
+  workload.rounds: 50
+  reference.epochs: 5
+  final.k: 20
+fidelity_budget:
+  depths:
+  - 50
+  full_train_baseline: true
+champion_test_endpoint: false
+dataset_root: dataset
+output_dir: outputs/ap
